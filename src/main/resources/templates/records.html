@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitlog Weekly Records</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="page">
+    <header class="topbar">
+        <div>
+            <h1>주간 기록</h1>
+            <p class="muted">
+                <span th:text="${weekStart}">2026-05-18</span>
+                ~
+                <span th:text="${weekEnd}">2026-05-24</span>
+                카테고리별 세트와 볼륨
+            </p>
+        </div>
+        <nav class="nav-actions">
+            <a class="button secondary" th:href="@{/}">달력</a>
+        </nav>
+    </header>
+
+    <section class="panel">
+        <div class="month-bar">
+            <a class="square-button" th:href="@{/records(startDate=${previousWeek})}" aria-label="이전 주">&lt;</a>
+            <h2>주간 요약</h2>
+            <a class="square-button" th:href="@{/records(startDate=${nextWeek})}" aria-label="다음 주">&gt;</a>
+        </div>
+
+        <table class="summary-table">
+            <thead>
+            <tr>
+                <th>카테고리</th>
+                <th>세트 수</th>
+                <th>볼륨</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="summary : ${summaries}">
+                <td>
+                    <span class="badge" th:text="${summary.category}">CHEST</span>
+                </td>
+                <td th:text="${summary.totalSets}">0</td>
+                <td th:text="${summary.totalVolume}">0.0</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

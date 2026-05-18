@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitlog Workout</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="page">
+    <header class="topbar">
+        <div>
+            <h1 th:text="${selectedDate}">2026-05-18</h1>
+            <p class="muted">운동을 한 줄씩 추가해서 저장하세요.</p>
+        </div>
+        <nav class="nav-actions">
+            <a class="button secondary" th:href="@{/}">달력</a>
+            <a class="button secondary" th:href="@{/records}">주간 기록</a>
+        </nav>
+    </header>
+
+    <section class="panel">
+        <div class="message" th:if="${message}" th:text="${message}">운동 기록이 저장되었습니다.</div>
+
+        <form th:action="@{/workouts}" method="post">
+            <input type="hidden" name="workoutDate" th:value="${selectedDate}">
+
+            <div class="table-wrap">
+                <table class="line-table">
+                    <thead>
+                    <tr>
+                        <th>부위</th>
+                        <th>운동명</th>
+                        <th>세트</th>
+                        <th>무게</th>
+                        <th>횟수</th>
+                        <th>시간</th>
+                        <th>거리</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody id="entryRows">
+                    <tr>
+                        <td class="category-cell">
+                            <select name="category" required onchange="toggleCardioFields(this)">
+                                <option th:each="category : ${categories}" th:value="${category}" th:text="${category}">CHEST</option>
+                            </select>
+                        </td>
+                        <td class="exercise-cell">
+                            <input type="text" name="exerciseName" placeholder="Bench Press" required>
+                        </td>
+                        <td class="number-cell strength-cell">
+                            <input type="number" name="setNumber" min="1" value="1">
+                        </td>
+                        <td class="number-cell strength-cell">
+                            <input type="number" name="weight" min="0" step="0.5" placeholder="60">
+                        </td>
+                        <td class="number-cell strength-cell">
+                            <input type="number" name="reps" min="0" placeholder="10">
+                        </td>
+                        <td class="cardio-cell">
+                            <input class="cardio-input" type="number" name="cardioMinutes" min="0" placeholder="30">
+                        </td>
+                        <td class="cardio-cell">
+                            <input class="cardio-input" type="number" name="cardioDistanceKm" min="0" step="0.01" placeholder="5.2">
+                        </td>
+                        <td class="row-actions">
+                            <button class="small-button copy" type="button" onclick="copyRow(this)">+</button>
+                            <button class="small-button danger" type="button" onclick="removeRow(this)">x</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <label class="memo-label">
+                메모
+                <input type="text" name="memo" th:value="${selectedSession != null ? selectedSession.memo : ''}" placeholder="컨디션, 특이사항">
+            </label>
+
+            <div class="actions">
+                <button class="button secondary" type="button" onclick="addRow()">추가하기</button>
+                <button class="button" type="submit">저장</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel entries-panel">
+        <h2>이 날짜의 기록</h2>
+        <div class="empty" th:if="${selectedSession == null or #lists.isEmpty(selectedSession.entries)}">
+            아직 기록이 없습니다.
+        </div>
+        <div class="entry-list" th:if="${selectedSession != null and !#lists.isEmpty(selectedSession.entries)}">
+            <div class="entry-item" th:each="entry : ${selectedSession.entries}">
+                <div>
+                    <span class="badge" th:text="${entry.category}">CHEST</span>
+                    <strong th:text="${entry.exerciseName}">Bench Press</strong>
+                    <div class="muted" th:if="${!#lists.isEmpty(entry.sets)}">
+                        <span th:each="workoutSet, stat : ${entry.sets}">
+                            <span th:text="${workoutSet.setNumber}">1</span>세트
+                            <span th:text="${workoutSet.weight}">60</span>kg x
+                            <span th:text="${workoutSet.reps}">10</span>회
+                            <span th:if="${!stat.last}"> / </span>
+                        </span>
+                    </div>
+                    <div class="muted" th:if="${entry.cardioMinutes != null or entry.cardioDistanceKm != null}">
+                        <span th:if="${entry.cardioMinutes != null}" th:text="${entry.cardioMinutes + '분'}">30분</span>
+                        <span th:if="${entry.cardioDistanceKm != null}" th:text="${entry.cardioDistanceKm + 'km'}">5.2km</span>
+                    </div>
+                </div>
+                <strong th:text="${entry.totalVolume}">600.0</strong>
+            </div>
+        </div>
+    </section>
+</main>
+
+<template id="rowTemplate">
+    <tr>
+        <td class="category-cell">
+            <select name="category" required onchange="toggleCardioFields(this)">
+                <option th:each="category : ${categories}" th:value="${category}" th:text="${category}">CHEST</option>
+            </select>
+        </td>
+        <td class="exercise-cell">
+            <input type="text" name="exerciseName" placeholder="Bench Press" required>
+        </td>
+        <td class="number-cell strength-cell">
+            <input type="number" name="setNumber" min="1" value="1">
+        </td>
+        <td class="number-cell strength-cell">
+            <input type="number" name="weight" min="0" step="0.5" placeholder="60">
+        </td>
+        <td class="number-cell strength-cell">
+            <input type="number" name="reps" min="0" placeholder="10">
+        </td>
+        <td class="cardio-cell">
+            <input class="cardio-input" type="number" name="cardioMinutes" min="0" placeholder="30">
+        </td>
+        <td class="cardio-cell">
+            <input class="cardio-input" type="number" name="cardioDistanceKm" min="0" step="0.01" placeholder="5.2">
+        </td>
+        <td class="row-actions">
+            <button class="small-button copy" type="button" onclick="copyRow(this)">+</button>
+            <button class="small-button danger" type="button" onclick="removeRow(this)">x</button>
+        </td>
+    </tr>
+</template>
+
+<script>
+    function addRow() {
+        const template = document.getElementById('rowTemplate');
+        const row = template.content.cloneNode(true);
+        document.getElementById('entryRows').appendChild(row);
+        refreshCardioFields();
+    }
+
+    function copyRow(button) {
+        const sourceRow = button.closest('tr');
+        const copiedRow = sourceRow.cloneNode(true);
+        document.getElementById('entryRows').insertBefore(copiedRow, sourceRow.nextSibling);
+        refreshCardioFields();
+    }
+
+    function removeRow(button) {
+        const rows = document.getElementById('entryRows');
+        if (rows.children.length === 1) {
+            rows.querySelectorAll('input').forEach(input => input.value = '');
+            rows.querySelector('input[name="setNumber"]').value = '1';
+            return;
+        }
+
+        button.closest('tr').remove();
+    }
+
+    function toggleCardioFields(select) {
+        const row = select.closest('tr');
+        const isCardio = select.value === 'CARDIO';
+        row.querySelectorAll('.strength-cell').forEach(cell => {
+            cell.classList.toggle('hidden', isCardio);
+        });
+        row.querySelectorAll('.cardio-cell').forEach(cell => {
+            cell.classList.toggle('hidden', !isCardio);
+        });
+        if (isCardio) {
+            row.querySelectorAll('.strength-cell input').forEach(input => input.value = '');
+        } else {
+            const setNumber = row.querySelector('input[name="setNumber"]');
+            if (setNumber && setNumber.value === '') {
+                setNumber.value = '1';
+            }
+            row.querySelectorAll('.cardio-input').forEach(input => input.value = '');
+        }
+    }
+
+    function refreshCardioFields() {
+        document.querySelectorAll('select[name="category"]').forEach(toggleCardioFields);
+    }
+
+    refreshCardioFields();
+</script>
+</body>
+</html>

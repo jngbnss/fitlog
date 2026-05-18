@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitlog Calendar</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="page calendar-page">
+    <header class="topbar">
+        <div>
+            <h1>Fitlog</h1>
+            <p class="muted">날짜를 눌러 운동 볼륨을 기록하세요.</p>
+        </div>
+        <a class="button secondary" th:href="@{/records}">전체 기록</a>
+    </header>
+
+    <section class="panel">
+        <div class="month-bar">
+            <a class="square-button" th:href="@{/(month=${previousMonth})}" aria-label="이전 달">&lt;</a>
+            <h2 th:text="${selectedMonth}">2026-05</h2>
+            <a class="square-button" th:href="@{/(month=${nextMonth})}" aria-label="다음 달">&gt;</a>
+        </div>
+
+        <div class="weekdays">
+            <div>일</div>
+            <div>월</div>
+            <div>화</div>
+            <div>수</div>
+            <div>목</div>
+            <div>금</div>
+            <div>토</div>
+        </div>
+
+        <div class="calendar">
+            <th:block th:each="day : ${calendarDays}">
+                <div class="blank-day" th:if="${day.date == null}"></div>
+                <a class="day" th:if="${day.date != null}" th:href="@{/workouts(date=${day.date})}">
+                    <span class="day-number" th:text="${day.date.dayOfMonth}">18</span>
+                    <span class="day-info" th:if="${day.entryCount > 0}">
+                        <span th:text="${day.entryCount + '개'}">2개</span>
+                        <strong th:text="${day.totalVolume}">1200.0</strong>
+                    </span>
+                </a>
+            </th:block>
+        </div>
+    </section>
+</main>
+</body>
+</html>
